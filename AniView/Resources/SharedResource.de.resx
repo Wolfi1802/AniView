@@ -96,6 +96,15 @@
   <data name="Simulcast.Title" xml:space="preserve">
     <value>Aktueller Simulcast</value>
   </data>
+  <data name="Simulcast.TitleOther" xml:space="preserve">
+    <value>Simulcast</value>
+  </data>
+  <data name="Simulcast.Season" xml:space="preserve">
+    <value>Saison</value>
+  </data>
+  <data name="Simulcast.Year" xml:space="preserve">
+    <value>Jahr</value>
+  </data>
   <data name="Simulcast.LoadError" xml:space="preserve">
     <value>Der Simulcast konnte nicht geladen werden</value>
   </data>
@@ -632,6 +641,12 @@
   </data>
   <data name="Changelog.SimulcastCount.Description" xml:space="preserve">
     <value>Auf der Simulcast-Seite siehst du jetzt, wie viele Animes in der aktuellen Season laufen.</value>
+  </data>
+  <data name="Changelog.SeasonSelect.Title" xml:space="preserve">
+    <value>Season und Jahr wählen</value>
+  </data>
+  <data name="Changelog.SeasonSelect.Description" xml:space="preserve">
+    <value>Auf der Simulcast-Seite lässt sich jetzt jede andere Season und jedes andere Jahr einstellen, zum Beispiel um vergangene Seasons oder die kommende anzusehen.</value>
   </data>
   <data name="Changelog.MorePadding.Title" xml:space="preserve">
     <value>Mehr Platz auf allen Seiten</value>
