@@ -1,0 +1,13 @@
+/* Auswahl von Season und Jahr über der Filterleiste, gleiche Abstände wie die Filterleiste. */
+.av-season-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-bottom: 16px;
+}
+
+.av-season-picker__field {
+    flex: 0 1 200px;
+    min-width: 140px;
+}

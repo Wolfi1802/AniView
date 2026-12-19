@@ -96,6 +96,15 @@
   <data name="Simulcast.Title" xml:space="preserve">
     <value>Current simulcast</value>
   </data>
+  <data name="Simulcast.TitleOther" xml:space="preserve">
+    <value>Simulcast</value>
+  </data>
+  <data name="Simulcast.Season" xml:space="preserve">
+    <value>Season</value>
+  </data>
+  <data name="Simulcast.Year" xml:space="preserve">
+    <value>Year</value>
+  </data>
   <data name="Simulcast.LoadError" xml:space="preserve">
     <value>The simulcast could not be loaded</value>
   </data>
@@ -632,6 +641,12 @@
   </data>
   <data name="Changelog.SimulcastCount.Description" xml:space="preserve">
     <value>The simulcast page now shows how many animes are airing in the current season.</value>
+  </data>
+  <data name="Changelog.SeasonSelect.Title" xml:space="preserve">
+    <value>Choose season and year</value>
+  </data>
+  <data name="Changelog.SeasonSelect.Description" xml:space="preserve">
+    <value>On the simulcast page you can now switch to any other season and year, for example to look at past seasons or the upcoming one.</value>
   </data>
   <data name="Changelog.MorePadding.Title" xml:space="preserve">
     <value>More space on all pages</value>

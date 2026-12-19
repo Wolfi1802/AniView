@@ -424,22 +424,24 @@ namespace AniView.Structure.API.Querys
             """;
 
         /// <summary>
-        /// Media-IDs der Season, die laufen oder noch nicht gestartet sind.
-        /// Ergänzt den Sendeplan um Serien, für die AniList noch keine Termine kennt.
+        /// Media-IDs der Season, optional eingeschränkt auf bestimmte Status ($statusIn). Für die aktuelle Season sind das
+        /// laufende und noch nicht gestartete Serien, damit sie den Sendeplan um Serien ergänzen, für die AniList noch keine
+        /// Termine kennt. Ohne $statusIn liefert die Abfrage alle Animes der Season, zum Beispiel für vergangene Seasons.
         /// </summary>
         public const string SeasonMediaIds = """
             query (
               $page: Int,
               $perPage: Int,
               $season: MediaSeason!,
-              $seasonYear: Int!
+              $seasonYear: Int!,
+              $statusIn: [MediaStatus]
             ) {
               Page(page: $page, perPage: $perPage) {
                 media(
                   type: ANIME,
                   season: $season,
                   seasonYear: $seasonYear,
-                  status_in: [RELEASING, NOT_YET_RELEASED],
+                  status_in: $statusIn,
                   isAdult: false
                 ) {
                   id

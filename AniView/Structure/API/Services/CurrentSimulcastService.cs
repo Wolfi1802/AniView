@@ -27,6 +27,9 @@ namespace AniView.Structure.API.Services
         // Die ID-Liste kostet die meisten Anfragen (Sendeplan und Season) und ändert sich nur langsam.
         private static readonly TimeSpan IdsCacheDuration = TimeSpan.FromMinutes(30);
 
+        // Status, die in der aktuellen Season zum Simulcast zählen: laufende und noch nicht gestartete Serien.
+        private static readonly string[] CurrentSeasonStatuses = ["RELEASING", "NOT_YET_RELEASED"];
+
         // Bestimmt, welche Objekte der zweiten Ebene diese Abfrage lädt.
         private static readonly MediaFieldsProfile Profile = MediaFieldsProfile.Summary;
 
@@ -44,7 +47,7 @@ namespace AniView.Structure.API.Services
             int itemsPerPage = DefaultItemsPerPage,
             CancellationToken cancellationToken = default)
         {
-            var page = await GetCurrentSimulcastPageAsync(pageIndex, itemsPerPage, AnimeListOptions.Default, cancellationToken);
+            var page = await GetCurrentSimulcastPageAsync(pageIndex, itemsPerPage, AnimeListOptions.Default, null, cancellationToken);
             return page.Items;
         }
 
@@ -52,15 +55,27 @@ namespace AniView.Structure.API.Services
             int page,
             int pageSize,
             AnimeListOptions options,
+            SimulcastSeason? selectedSeason = null,
             CancellationToken cancellationToken = default)
         {
             int indexOfPage = ApiPaging.GetPageIndex(page);
             int perPage = ApiPaging.GetPageCount(pageSize);
 
-            var (season, seasonYear) = GetCurrentSeason();
+            var current = SimulcastSeason.Current;
+            var target = selectedSeason ?? current;
+
+            if (!target.IsValid)
+            {
+                throw new ArgumentException($"Ungültige Season: {target.Code} {target.Year}.", nameof(selectedSeason));
+            }
+
+            var (season, seasonYear) = (target.Code, target.Year);
+
+            // Nur die aktuelle Season ist ein Simulcast mit Sendeplan. Jede andere zeigt alle Animes der Season.
+            var isCurrentSeason = target == current;
 
             // Die IDs werden einmal vorab bestimmt, damit Seite und Anzahl nicht beide die Abfragen auslösen.
-            var ids = await GetSimulcastIdsAsync(season, seasonYear, cancellationToken);
+            var ids = await GetSimulcastIdsAsync(season, seasonYear, isCurrentSeason, cancellationToken);
 
             if (ids.Count == 0)
             {
@@ -254,17 +269,21 @@ namespace AniView.Structure.API.Services
         private async Task<IReadOnlyList<int>> GetSimulcastIdsAsync(
             string season,
             int seasonYear,
+            bool isCurrentSeason,
             CancellationToken cancellationToken)
         {
-            var cacheKey = $"anilist:simulcast:ids:{season}:{seasonYear}";
+            var cacheKey = $"anilist:simulcast:ids:{season}:{seasonYear}:{(isCurrentSeason ? "current" : "all")}";
 
             if (_cache.TryGetValue(cacheKey, out IReadOnlyList<int>? cached) && cached is not null)
             {
                 return cached;
             }
 
-            var scheduleTask = GetAiringScheduleIdsAsync(cancellationToken);
-            var seasonTask = GetSeasonIdsAsync(season, seasonYear, cancellationToken);
+            // Der Sendeplan gilt nur für die nächsten Tage und gehört deshalb nur zur aktuellen Season.
+            var scheduleTask = isCurrentSeason
+                ? GetAiringScheduleIdsAsync(cancellationToken)
+                : Task.FromResult<IReadOnlyCollection<int>>([]);
+            var seasonTask = GetSeasonIdsAsync(season, seasonYear, isCurrentSeason, cancellationToken);
             await Task.WhenAll(scheduleTask, seasonTask);
 
             IReadOnlyList<int> ids = scheduleTask.Result
@@ -324,6 +343,7 @@ namespace AniView.Structure.API.Services
         private async Task<IReadOnlyCollection<int>> GetSeasonIdsAsync(
             string season,
             int seasonYear,
+            bool isCurrentSeason,
             CancellationToken cancellationToken)
         {
             const int pageSize = ApiPaging.MAX_PAGE_NUMBER;
@@ -339,6 +359,11 @@ namespace AniView.Structure.API.Services
                     ["season"] = season,
                     ["seasonYear"] = seasonYear
                 };
+
+                if (isCurrentSeason)
+                {
+                    variables["statusIn"] = CurrentSeasonStatuses;
+                }
 
                 var data = await _client.SendAsync<MediaPageData>(
                     ApiQueries.SeasonMediaIds,
@@ -362,21 +387,6 @@ namespace AniView.Structure.API.Services
             }
 
             return ids;
-        }
-
-        private static (string Season, int Year) GetCurrentSeason()
-        {
-            var now = DateTime.Now;
-
-            string season = now.Month switch
-            {
-                >= 1 and <= 3 => "WINTER",
-                >= 4 and <= 6 => "SPRING",
-                >= 7 and <= 9 => "SUMMER",
-                _ => "FALL"
-            };
-
-            return (season, now.Year);
         }
     }
 }
