@@ -15,9 +15,9 @@
                    Label="@L["Simulcast.Season"]"
                    Variant="Variant.Outlined"
                    Margin="Margin.Dense">
-            @foreach (var code in SimulcastSeason.Codes)
+            @foreach (var seasonCode in SimulcastSeason.Codes)
             {
-                <MudSelectItem T="string" Value="@code">@L.Label("Season", code)</MudSelectItem>
+                <MudSelectItem T="string" Value="@seasonCode">@L.Label("Season", seasonCode)</MudSelectItem>
             }
         </MudSelect>
     </div>
