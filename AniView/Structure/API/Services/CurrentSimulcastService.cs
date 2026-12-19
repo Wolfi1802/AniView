@@ -24,6 +24,9 @@ namespace AniView.Structure.API.Services
 
         private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(10);
 
+        // Die ID-Liste kostet die meisten Anfragen (Sendeplan und Season) und ändert sich nur langsam.
+        private static readonly TimeSpan IdsCacheDuration = TimeSpan.FromMinutes(30);
+
         // Bestimmt, welche Objekte der zweiten Ebene diese Abfrage lädt.
         private static readonly MediaFieldsProfile Profile = MediaFieldsProfile.Summary;
 
@@ -269,7 +272,7 @@ namespace AniView.Structure.API.Services
                 .Order()
                 .ToList();
 
-            _cache.Set(cacheKey, ids, CacheDuration);
+            _cache.Set(cacheKey, ids, IdsCacheDuration);
 
             return ids;
         }
