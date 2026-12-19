@@ -23,20 +23,16 @@ builder.Services.AddMudServices(config =>
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+    .AddInteractiveServerComponents()
+    // Die API-Antworten kommen aus dem Browser über SignalR; das Standardlimit von 32 KB ist dafür zu klein.
+    .AddHubOptions(options => options.MaximumReceiveMessageSize = 2 * 1024 * 1024);
 builder.Services.AddScoped<UiMessageService>();
 builder.Services.AddScoped<ThemeService>();
 builder.Services.AddScoped<LanguageService>();
 
 builder.Services.AddMemoryCache();
-builder.Services.AddTransient<ApiResponseInterceptor>();
-builder.Services.AddHttpClient<IAniListClient, AniListClient>(client =>
-{
-    client.BaseAddress = new Uri("https://graphql.anilist.co/");
-    client.Timeout = TimeSpan.FromSeconds(15);
-    client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
-})
-.AddHttpMessageHandler<ApiResponseInterceptor>();
+// AniList sperrt die Render-IP (HTTP 403). Die Anfragen laufen deshalb über den Browser des Besuchers (JS-Interop).
+builder.Services.AddScoped<IAniListClient, BrowserAniListClient>();
 builder.Services.AddTransient<IPopularAnimeService, PopularAnimeService>();
 builder.Services.AddTransient<ICurrentSimulcastService, CurrentSimulcastService>();
 builder.Services.AddTransient<IAnimeDetailService, AnimeDetailService>();
